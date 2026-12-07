@@ -24,7 +24,7 @@ Typecheck do web: `cd apps/web && ../../node_modules/.bin/tsc --noEmit -p tsconf
 
 | | DEV (.98) | Produção (.99) |
 |---|---|---|
-| URL | http://192.168.0.98:8084 | https://cisne.sistemasmkv.com.br |
+| URL | https://192.168.0.98:8084 (CA do DEV: /mkv-dev-ca.crt) | https://cisne.sistemasmkv.com.br |
 | API | 127.0.0.1:3338 (`/api/health`) | 127.0.0.1:3338 (`/api/health`) |
 | Banco | PostgreSQL local 5432 | PostgreSQL 5432, banco `cisne` |
 | Mídia | `MEDIA_STORAGE_ROOT` | `/opt/apps/cisne/shared/media` |
