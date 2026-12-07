@@ -12,5 +12,5 @@ export const chargeStatus: Record<string, string> = { PAID: 'Paga', PENDING: 'Pe
 export const financialStatus: Record<string, string> = { PAID: 'Em dia', PENDING: 'Pendente', OVERDUE: 'Em atraso' }
 export const reservationStatus: Record<string, string> = { REQUESTED: 'Pendente', APPROVED: 'Confirmada', REJECTED: 'Recusada', CANCELLED: 'Cancelada', COMPLETED: 'Concluída', PENDING: 'Pendente', CONFIRMED: 'Confirmada' }
 export const invitationStatus: Record<string, string> = { SCHEDULED: 'Agendado', USED: 'Utilizado', CANCELLED: 'Cancelado', EXPIRED: 'Expirado' }
-export const roleLabel: Record<string, string> = { ADMIN: 'Administrador', SECRETARIA: 'Secretaria', SOCIO: 'Sócio', FUNCIONARIO: 'Funcionário' }
+export const roleLabel: Record<string, string> = { ADMIN: 'Administrador', SECRETARIA: 'Secretaria', SOCIO: 'Sócio', PORTARIA: 'Portaria' }
 export const paymentMethod: Record<string, string> = { PIX: 'Pix', BOLETO: 'Boleto', CASH: 'Dinheiro', CREDIT_CARD: 'Cartão de crédito', DEBIT_CARD: 'Cartão de débito', BANK_TRANSFER: 'Transferência bancária', OTHER: 'Outro' }

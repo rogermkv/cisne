@@ -1,4 +1,5 @@
 import { Bell, CalendarDays, CalendarRange, CircleDollarSign, ShieldCheck, Tags, Users } from 'lucide-react'
+import { GatePage } from './modules/core/access/GatePage'
 import { useEffect, useState } from 'react'
 import { getHealth } from './api/health'
 import { useAuth } from './modules/core/auth/AuthProvider'
@@ -38,5 +39,6 @@ export function App() {
   if (user.mustChangePassword) return <PasswordChangePage />
   if (!user.activeRole) return <RoleSelectionPage />
   if (user.activeRole === 'SOCIO') return <MemberHome key={user.activeRole} onLogout={logout} />
+  if (user.activeRole === 'PORTARIA') return <GatePage key={user.activeRole} />
   return <AdminPanel key={user.activeRole} />
 }

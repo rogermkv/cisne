@@ -4,8 +4,8 @@ const api=async(path,{token,method='GET',body,status=200}={})=>{const r=await fe
 const login=async a=>(await api('/auth/login',{method:'POST',body:{cpf:a.cpf,password:a.password}})).token
 const select=async(token,role)=>(await api('/auth/role',{token,method:'POST',body:{role}})).token
 const admin=await select(await login(cfg.admin),'ADMIN');const secretary=await login(cfg.secretary)
-await api('/administration/users/'+cfg.member.id,{token:admin,method:'PUT',body:{roles:['SOCIO','FUNCIONARIO'],active:true}})
-const employee=await select(await login(cfg.member),'FUNCIONARIO');const member=await select(employee,'SOCIO')
+await api('/administration/users/'+cfg.member.id,{token:admin,method:'PUT',body:{roles:['SOCIO','PORTARIA'],active:true}})
+const employee=await select(await login(cfg.member),'PORTARIA');const member=await select(employee,'SOCIO')
 await api('/activity-logs',{token:secretary,status:403});await api('/activity-logs',{token:employee,status:403});await api('/activity-logs',{token:member,status:403});await api('/activity-logs',{status:401})
 const name='QA categoria auditada '+Date.now();const category=await api('/member-categories',{token:admin,method:'POST',status:201,body:{name,description:'Descrição inicial',annualFeeAmount:25,isDependent:true,requiresHolder:false,active:true}});assert.equal(category.requiresHolder,true)
 await api('/member-categories/'+category.id,{token:admin,method:'PUT',body:{...category,description:'Descrição alterada',annualFeeAmount:50}})
@@ -31,7 +31,7 @@ await api('/auth/login',{method:'POST',status:401,body:{cpf:cfg.admin.cpf,passwo
 await api('/member-categories',{token:admin,method:'POST',status:500,body:{name:'QA AUDIT ROLLBACK'}})
 assert.ok(!(await api('/member-categories',{token:admin})).some(c=>c.name==='QA AUDIT ROLLBACK'))
 const all=await api('/activity-logs',{token:admin});assert.ok(all.total>25);assert.equal(all.records.length,25)
-for(const [module,action,role] of [['CATEGORIES','CREATE','ADMIN'],['FINANCE','PAYMENT','SECRETARIA'],['RESERVATIONS','CREATE','FUNCIONARIO'],['AUTH','LOGIN','ADMIN'],['AUTH','LOGOUT','ADMIN']]){const list=await api('/activity-logs?'+new URLSearchParams({module,action,role}),{token:admin});assert.ok(list.total>0,`${module}/${action}/${role}`)}
+for(const [module,action,role] of [['CATEGORIES','CREATE','ADMIN'],['FINANCE','PAYMENT','SECRETARIA'],['RESERVATIONS','CREATE','PORTARIA'],['AUTH','LOGIN','ADMIN'],['AUTH','LOGOUT','ADMIN']]){const list=await api('/activity-logs?'+new URLSearchParams({module,action,role}),{token:admin});assert.ok(list.total>0,`${module}/${action}/${role}`)}
 const blocked=await api('/activity-logs?status=BLOCKED&role=SECRETARIA',{token:admin});assert.ok(blocked.total>0)
 const failed=await api('/activity-logs?status=FAILED&module=CATEGORIES',{token:admin});assert.ok(failed.total>0)
 const edits=await api('/activity-logs?module=CATEGORIES&action=UPDATE',{token:admin});const event=edits.records.find(r=>r.targetId===category.id);assert.ok(event)
@@ -40,4 +40,4 @@ const search=await api('/activity-logs?q='+encodeURIComponent(cfg.secretary.name
 await api('/activity-logs?from=invalid',{token:admin,status:400})
 const changes=[];for(let page=1;page<=Math.ceil(all.total/25);page++){const logs=await api('/activity-logs?page='+page,{token:admin});for(const log of logs.records){const d=await api('/activity-logs/'+log.id+'/changes',{token:admin});changes.push(...d.changes)}}
 const safeKeys=v=>v===null||typeof v!=='object'?true:Array.isArray(v)?v.every(safeKeys):Object.entries(v).every(([k,val])=>!/(password|token|secret|credential|authorization|cookie|hash)/i.test(k)&&safeKeys(val));const serialized=JSON.stringify(changes);assert.ok(safeKeys(changes),'No sensitive authentication fields persisted');assert.ok(!serialized.includes(cfg.admin.password)&&!serialized.includes(cfg.nextPassword))
-console.log(JSON.stringify({result:'PASS',checks:['ADMIN-only logs','ADMIN/SECRETARIA/FUNCIONARIO mutations captured across categories, members, payments, reservations and announcements','login, failed login, logout and role selection','blocked operations','paginated filters and before/after details','credential redaction','audit failure rolls back the business mutation','legacy media preHandler rollback preserves the photo and file bytes'],nextAdminPasswordChangedOnlyInClone:true}))
+console.log(JSON.stringify({result:'PASS',checks:['ADMIN-only logs','ADMIN/SECRETARIA/PORTARIA mutations captured across categories, members, payments, reservations and announcements','login, failed login, logout and role selection','blocked operations','paginated filters and before/after details','credential redaction','audit failure rolls back the business mutation','legacy media preHandler rollback preserves the photo and file bytes'],nextAdminPasswordChangedOnlyInClone:true}))

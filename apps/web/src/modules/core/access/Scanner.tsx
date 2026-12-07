@@ -1,0 +1,34 @@
+import { useEffect, useRef, useState } from 'react'
+import { BrowserMultiFormatReader, type IScannerControls } from '@zxing/browser'
+import { BarcodeFormat, DecodeHintType } from '@zxing/library'
+
+/** Câmera traseira: lê o código de barras da carteirinha física e o QR do app do sócio. Exige HTTPS. */
+export function Scanner({ onResult, onClose }: { onResult: (text: string) => void; onClose: () => void }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setError('O navegador só libera a câmera em endereço https://. Use o leitor USB ou digite o número.')
+      return
+    }
+    const hints = new Map()
+    hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.QR_CODE, BarcodeFormat.CODE_39, BarcodeFormat.CODE_128, BarcodeFormat.ITF, BarcodeFormat.EAN_13, BarcodeFormat.CODABAR])
+    hints.set(DecodeHintType.TRY_HARDER, true)
+    const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: 120 })
+    let controls: IScannerControls | undefined
+    let done = false
+    reader.decodeFromConstraints({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }, video.current!, (result, _error, current) => {
+      controls = current
+      if (!result || done) return
+      const text = result.getText().trim()
+      if (text.length < 3) return
+      done = true
+      navigator.vibrate?.(80)
+      current.stop()
+      onResult(text)
+    }).then(current => { controls = current; if (done) current.stop() })
+      .catch((e: Error) => setError(e.name === 'NotAllowedError' ? 'Permissão da câmera negada. Libere a câmera para este site nas configurações do navegador.' : `Não foi possível abrir a câmera (${e.message}).`))
+    return () => { done = true; controls?.stop() }
+  }, [onResult])
+  return <div className="gate-scanner" role="dialog" aria-label="Ler carteirinha pela câmera"><div className="gate-scanner__box"><div className="gate-scanner__view"><video ref={video} playsInline muted /><div className="gate-scanner__line" /></div><p>Aponte para o código de barras da carteirinha ou para o QR no celular do sócio.</p>{error && <p className="gate-scanner__error" role="alert">{error}</p>}<button type="button" onClick={onClose}>Fechar</button></div></div>
+}

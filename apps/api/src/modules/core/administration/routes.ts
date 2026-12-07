@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify'
 import { prisma } from '../../../lib/prisma.js'
 
-const roleNames = ['ADMIN', 'SECRETARIA', 'FUNCIONARIO', 'SOCIO']
+const roleNames = ['ADMIN', 'SECRETARIA', 'PORTARIA', 'SOCIO']
 const failure = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode })
 export const administrationRoutes: FastifyPluginAsync = async app => {
   const admin = async (request: any, reply: any) => {

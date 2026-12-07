@@ -37,12 +37,7 @@ const permissionsByRole: Record<string, readonly (typeof permissionKeys)[number]
     'access.view', 'access.manage',
     'visitors.view', 'visitors.manage',
   ],
-  FUNCIONARIO: [
-    'members.view',
-    'reservations.view',
-    'reservations.manage',
-    'announcements.view',
-  ],
+  PORTARIA: ['access.view', 'access.manage'],
   SOCIO: ['reservations.view', 'announcements.view'],
 }
 

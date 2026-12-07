@@ -4,7 +4,7 @@ import { requestTransaction, requestFileEffects, type RequestFileEffects } from 
 import { verifyAccessToken } from '../auth/jwt.js'
 import { env } from '../../../config/env.js'
 import { normalizeCpf } from '../auth/normalization.js'
-const staff = ['ADMIN', 'SECRETARIA', 'FUNCIONARIO']
+const staff = ['ADMIN', 'SECRETARIA', 'PORTARIA']
 export function activityInfo(path: string, method: string) {
   const module = path.includes('/auth/') ? 'AUTH' : path.includes('member-categories') ? 'CATEGORIES' : path.includes('/members') && !path.includes('/annualities') ? 'MEMBERS' : path.includes('/finance') || path.includes('annual') ? 'FINANCE' : /reserv|spaces/.test(path) ? 'RESERVATIONS' : /visitor|invitation/.test(path) ? 'VISITORS' : /announcement|event/.test(path) ? 'COMMUNICATIONS' : path.includes('/administration') ? 'ADMINISTRATION' : path.includes('/access') ? 'ACCESS' : /media|photo/.test(path) ? 'MEDIA' : 'OTHER'
   const endings: Record<string,string> = {choose:'ANNUAL_PLAN_CHOOSE',reverse:'PAYMENT_REVERSE','reopen-settlement':'PAYMENT_REVERSE',approve:'APPROVE',reject:'REJECT',complete:'COMPLETE',toggle:'STATUS',block:'STATUS','check-in':'CHECK_IN','check-out':'CHECK_OUT','validate-credential':'VALIDATE_CREDENTIAL',generate:'GENERATE','generate-charges':'GENERATE'}

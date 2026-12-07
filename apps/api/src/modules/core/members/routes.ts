@@ -44,6 +44,7 @@ const view = (member: any) => ({
 export async function canViewMemberPhoto(authUser: any, member: any): Promise<boolean> {
   if (!authUser) return false
   if (authUser.permissions?.includes('members.view')) return true
+  if (authUser.activeRole !== 'SOCIO' && authUser.permissions?.includes('access.view')) return true
   if (authUser.personId === member.personId) return true
   const viewer = await prisma.member.findUnique({ where: { personId: authUser.personId }, select: { id: true, titularMemberId: true } })
   if (!viewer) return false
