@@ -9,6 +9,7 @@ import { hashPassword } from '../auth/password.js'
 import { normalizeCpf, normalizePhone } from '../auth/normalization.js'
 import { personPhotosDirectory, personPhotoPath } from '../../../config/storage.js'
 import { createMediaService, requireMediaStorage } from '../../media/runtime.js'
+import { normalizeCardCode } from '../access/card-code.js'
 
 const statuses = ['ACTIVE', 'INACTIVE', 'SUSPENDED', 'TERMINATED']
 const date = (value: unknown) => {
@@ -48,6 +49,16 @@ export async function canViewMemberPhoto(authUser: any, member: any): Promise<bo
   if (!viewer) return false
   const familyTitularId = viewer.titularMemberId || viewer.id
   return member.id === familyTitularId || member.titularMemberId === familyTitularId
+}
+// Número da carteirinha física: undefined = não mexer; '' = remover; inválido/duplicado = erro de campo.
+async function cardCodeFrom(b: any, currentId?: string): Promise<{ value?: string | null; error?: any; status?: number }> {
+  if (!b || !('cardCode' in b)) return {}
+  if (!String(b.cardCode ?? '').trim()) return { value: null }
+  const value = normalizeCardCode(b.cardCode)
+  if (!value) return { status: 400, error: errorFor('cardCode', 'Número da carteirinha inválido.') }
+  const owner = await prisma.member.findFirst({ where: { cardCode: value, ...(currentId ? { NOT: { id: currentId } } : {}) }, select: { person: { select: { fullName: true } } } })
+  if (owner) return { status: 409, error: errorFor('cardCode', `Esta carteirinha já pertence a ${owner.person.fullName}.`) }
+  return { value }
 }
 async function hierarchy(categoryId: string, holderId: string | null, relationship: string | null, currentId?: string) {
   const category = await prisma.memberCategory.findUnique({ where: { id: categoryId } })
@@ -175,7 +186,7 @@ export const memberRoutes: FastifyPluginAsync = async (app) => {
   app.get('/members', { preHandler: app.requirePermission('members.view') }, async (request: any) => {
     const q = request.query?.q?.trim()
     const cpf = q?.replace(/\D/g, '')
-    const rows = await prisma.member.findMany({ where: { ...(request.query?.categoryId ? { categoryId: request.query.categoryId } : {}), ...(statuses.includes(request.query?.status) ? { status: request.query.status } : {}), ...(q ? { OR: [{ person: { fullName: { contains: q, mode: 'insensitive' } } }, ...(cpf ? [{ person: { cpf: { contains: cpf } } }] : []), { registrationNumber: { contains: q, mode: 'insensitive' } }] } : {}) }, include, orderBy: { person: { fullName: 'asc' } } })
+    const rows = await prisma.member.findMany({ where: { ...(request.query?.categoryId ? { categoryId: request.query.categoryId } : {}), ...(statuses.includes(request.query?.status) ? { status: request.query.status } : {}), ...(q ? { OR: [{ person: { fullName: { contains: q, mode: 'insensitive' } } }, ...(cpf ? [{ person: { cpf: { contains: cpf } } }] : []), { registrationNumber: { contains: q, mode: 'insensitive' } }, ...(normalizeCardCode(q) ? [{ cardCode: { contains: normalizeCardCode(q)! } }] : [])] } : {}) }, include, orderBy: { person: { fullName: 'asc' } } })
     return rows.map(view)
   })
   app.get('/members/:id', { preHandler: app.requirePermission('members.view') }, async (request: any, reply) => {
@@ -211,10 +222,12 @@ export const memberRoutes: FastifyPluginAsync = async (app) => {
     const hierarchyError = await hierarchy(b.categoryId, b.titularMemberId || null, b.relationship)
     if (hierarchyError) return reply.code(400).send(errorFor('titularMemberId', hierarchyError))
     if (await prisma.person.findUnique({ where: { cpf }, select: { id: true } })) return reply.code(409).send(errorFor('cpf', 'Este CPF já está cadastrado para outro sócio.'))
+    const card = await cardCodeFrom(b)
+    if (card.error) return reply.code(card.status!).send(card.error)
     try {
       const member = await prisma.$transaction(async (tx) => {
         const person = await tx.person.create({ data: { fullName: b.fullName.trim(), cpf, birthDate, phone: normalizePhone(b.phone), email: b.email?.trim().toLowerCase() || null, city: b.city?.trim() || null } })
-        return tx.member.create({ data: { personId: person.id, categoryId: b.categoryId, titularMemberId: b.titularMemberId || null, relationship: b.relationship?.trim() || null, admissionDate, status: b.status || 'ACTIVE', notes: b.notes?.trim() || null } })
+        return tx.member.create({ data: { personId: person.id, categoryId: b.categoryId, titularMemberId: b.titularMemberId || null, relationship: b.relationship?.trim() || null, admissionDate, status: b.status || 'ACTIVE', notes: b.notes?.trim() || null, ...(card.value !== undefined ? { cardCode: card.value } : {}) } })
       })
       await ensureUser(member.personId, birthDate)
       return reply.code(201).send(view(await prisma.member.findUniqueOrThrow({ where: { id: member.id }, include })))
@@ -240,10 +253,12 @@ export const memberRoutes: FastifyPluginAsync = async (app) => {
     const owner = await prisma.person.findFirst({ where: { cpf, NOT: { id: current.personId } }, select: { member: { select: { id: true } } } })
     if (owner?.member) return reply.code(409).send(errorFor('cpf', 'Este CPF já está cadastrado para outro sócio.'))
     if (owner) return reply.code(409).send(errorFor('cpf', 'Este CPF já está cadastrado para outra pessoa.'))
+    const card = await cardCodeFrom(b, current.id)
+    if (card.error) return reply.code(card.status!).send(card.error)
     try {
       await prisma.$transaction([
         prisma.person.update({ where: { id: current.personId }, data: { fullName: b.fullName.trim(), cpf, birthDate, phone: normalizePhone(b.phone), email: b.email?.trim().toLowerCase() || null, city: b.city?.trim() || null } }),
-        prisma.member.update({ where: { id: current.id }, data: { categoryId: b.categoryId, titularMemberId: b.titularMemberId || null, relationship: b.relationship?.trim() || null, admissionDate, status: b.status, notes: b.notes?.trim() || null } }),
+        prisma.member.update({ where: { id: current.id }, data: { categoryId: b.categoryId, titularMemberId: b.titularMemberId || null, relationship: b.relationship?.trim() || null, admissionDate, status: b.status, notes: b.notes?.trim() || null, ...(card.value !== undefined ? { cardCode: card.value } : {}) } }),
       ])
       await ensureUser(current.personId, birthDate)
       return view(await prisma.member.findUniqueOrThrow({ where: { id: current.id }, include }))

@@ -6,13 +6,14 @@ import { categories, createMember, deleteMemberPhoto, getMember, listMembers, up
 import { whatsappUrl } from './phone'
 import { MemberRecord } from './MemberRecord'
 import './photo.css'
+import { formatCardCode } from './card-code'
 
-const blank = { fullName: '', cpf: '', birthDate: '', categoryId: '', titularMemberId: '', relationship: '', admissionDate: new Date().toISOString().slice(0, 10), status: 'ACTIVE', phone: '', email: '', city: '', registrationNumber: '', notes: '' }
+const blank = { fullName: '', cpf: '', birthDate: '', categoryId: '', titularMemberId: '', relationship: '', admissionDate: new Date().toISOString().slice(0, 10), status: 'ACTIVE', phone: '', email: '', city: '', registrationNumber: '', cardCode: '', notes: '' }
 const isDependent = (category: any) => Boolean(category?.isDependent || category?.requiresHolder)
 type Errors = Record<string, string>
 type SortKey = 'registration' | 'name' | 'category' | 'status' | 'holder' | 'dueDate' | 'lastAccess'
 type Sort = { key: SortKey; direction: 'asc' | 'desc' }
-const formFrom = (member: Member | null, categoryId = '') => member ? { ...blank, ...member.person, categoryId: member.category.id, titularMemberId: member.titularMemberId || '', relationship: member.relationship || '', admissionDate: member.admissionDate, status: member.status, registrationNumber: member.registrationNumber || '' } : { ...blank, categoryId }
+const formFrom = (member: Member | null, categoryId = '') => member ? { ...blank, ...member.person, categoryId: member.category.id, titularMemberId: member.titularMemberId || '', relationship: member.relationship || '', admissionDate: member.admissionDate, status: member.status, registrationNumber: member.registrationNumber || '', cardCode: formatCardCode(member.cardCode) } : { ...blank, categoryId }
 
 export function MembersPage({ onBack }: { onBack: () => void }) {
   const [members, setMembers] = useState<Member[]>([]); const [cats, setCats] = useState<any[]>([]); const [selected, setSelected] = useState<Member | null>(null); const [returnTo, setReturnTo] = useState<Member | null>(null); const [dependentParent, setDependentParent] = useState<Member | null>(null); const [creating, setCreating] = useState(false); const [form, setForm] = useState<any>(blank); const [query, setQuery] = useState(''); const [categoryFilter, setCategoryFilter] = useState(''); const [statusFilter, setStatusFilter] = useState(''); const [sort, setSort] = useState<Sort>({ key: 'registration', direction: 'asc' }); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [error, setError] = useState(''); const [validationErrors, setValidationErrors] = useState<Errors>({})

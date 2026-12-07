@@ -16,6 +16,7 @@
     "test:reservations": "tsx test/reservation-status.rules.ts",
     "test:visitor-invitations": "tsx test/visitor-invitations.rules.ts",
     "test:finance": "tsx test/finance.rules.ts",
+    "test:card-code": "tsx test/card-code.rules.ts",
     "media:migrate-spaces": "tsx scripts/media/migrate-space-media.ts",
     "media:migrate-members": "tsx scripts/media/migrate-member-media.ts",
     "test:media:members": "tsx test/member-media-phase-3.ts",
