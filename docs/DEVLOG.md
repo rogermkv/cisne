@@ -578,3 +578,11 @@ A portaria aceita, no mesmo campo, o QR do app (credentialToken) ou o número da
 Commit 7b702b0 publicado no DEV com --migrate (backup automático, health 200). Testes: `test:card-code` PASS; `test:physical-card` (smoke com banco DEV, cria e apaga os próprios dados) PASS; build API e web PASS. Tela não conferida no navegador. Produção inalterada.
 
 Pendências: (1) o número da carteirinha está vazio para todos os sócios — falta importar do sistema antigo ou cadastrar; (2) confirmar o que o código de barras realmente contém (com ou sem ponto, dígito verificador); a busca compara só os dígitos, sem tolerância a dígitos extras; (3) `test:finance` falha desde dezembro/2026 por datas fixas do fixture (forecast.current), problema antigo e não relacionado.
+
+## Papel Portaria no lugar de Funcionário — DEV, 07/12/2026
+
+O papel Funcionário (sem tela nem uso) foi substituído por **Portaria**: a migration `20261207130000_portaria_role` renomeia FUNCIONARIO → PORTARIA no lugar (quem tinha o papel passa a ter Portaria), deixa só `access.view` e `access.manage` e troca o rótulo na função de auditoria. A Portaria também pode ver a foto do sócio (para conferir quem passou a carteirinha), nunca com o papel Sócio ativo.
+
+Tela própria (`GatePage`), aberta direto ao entrar como Portaria: campo grande para o leitor USB (Enter valida; Enter com o campo vazio registra a entrada mostrada), botão de câmera (@zxing 0.1.5/0.21.3, mesmo leitor do PATRIMÔNIO; lê o código de barras e o QR do app), foto, LIBERADO/NÃO LIBERADO com o motivo, aba de visitante por CPF e lista das entradas de hoje. Quem tem Sócio + Portaria escolhe o papel no login (seleção que já existia).
+
+Commit 3159a91 publicado no DEV com --migrate, health 200. Testes: `test:portaria` PASS (papéis, permissões, validação, foto, entrada, negação de sócios/financeiro/reservas/administração/visitantes, bloqueio com papel Sócio ativo); `test:physical-card` PASS; build PASS. Tela não conferida no navegador. A câmera exige HTTPS: no DEV (http :8084) só o leitor USB/digitação funcionam; na produção (https) funciona. Produção inalterada; antes de publicar, conferir se alguém tem o papel Funcionário na produção.

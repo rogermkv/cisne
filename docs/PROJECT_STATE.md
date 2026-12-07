@@ -1,3 +1,11 @@
+## Papel Portaria no lugar de Funcionário — DEV, 07/12/2026
+
+O papel Funcionário (sem tela nem uso) foi substituído por **Portaria**: a migration `20261207130000_portaria_role` renomeia FUNCIONARIO → PORTARIA no lugar (quem tinha o papel passa a ter Portaria), deixa só `access.view` e `access.manage` e troca o rótulo na função de auditoria. A Portaria também pode ver a foto do sócio (para conferir quem passou a carteirinha), nunca com o papel Sócio ativo.
+
+Tela própria (`GatePage`), aberta direto ao entrar como Portaria: campo grande para o leitor USB (Enter valida; Enter com o campo vazio registra a entrada mostrada), botão de câmera (@zxing 0.1.5/0.21.3, mesmo leitor do PATRIMÔNIO; lê o código de barras e o QR do app), foto, LIBERADO/NÃO LIBERADO com o motivo, aba de visitante por CPF e lista das entradas de hoje. Quem tem Sócio + Portaria escolhe o papel no login (seleção que já existia).
+
+Commit 3159a91 publicado no DEV com --migrate, health 200. Testes: `test:portaria` PASS (papéis, permissões, validação, foto, entrada, negação de sócios/financeiro/reservas/administração/visitantes, bloqueio com papel Sócio ativo); `test:physical-card` PASS; build PASS. Tela não conferida no navegador. A câmera exige HTTPS: no DEV (http :8084) só o leitor USB/digitação funcionam; na produção (https) funciona. Produção inalterada; antes de publicar, conferir se alguém tem o papel Funcionário na produção.
+
 ## Carteirinha física na portaria — DEV, 07/12/2026
 
 A portaria aceita, no mesmo campo, o QR do app (credentialToken) ou o número da carteirinha física do sistema antigo (ex.: 006206.02). Campo novo `members.cardCode` (só dígitos, único; 006206.02 → 00620602) e `AccessMethod.PHYSICAL_CARD` (migration `20261207120000_member_physical_card_code`). A ficha do sócio tem o campo "Carteirinha física"; a busca de sócios encontra pelo número. O campo da portaria é um formulário: o leitor USB (que digita e aperta Enter) valida direto; após registrar a entrada o campo limpa e volta o foco. Regras de acesso inalteradas (ativo, parcelas vencidas).
