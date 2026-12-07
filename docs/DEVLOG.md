@@ -570,3 +570,11 @@ origin/main e produção confirmados em4c5bee0bcf94b8b45aef8a53cc0cf0796faf9df1,
 ## Limpeza da estrutura — 11/11/2026
 
 AUDITORIA_CISNE.md movido para docs/historico/. 21 branches locais antigos do Codex (conteúdo já incorporado ao main, conferido linha a linha) guardados em bundle e removidos.
+
+## Carteirinha física na portaria — DEV, 07/12/2026
+
+A portaria aceita, no mesmo campo, o QR do app (credentialToken) ou o número da carteirinha física do sistema antigo (ex.: 006206.02). Campo novo `members.cardCode` (só dígitos, único; 006206.02 → 00620602) e `AccessMethod.PHYSICAL_CARD` (migration `20261207120000_member_physical_card_code`). A ficha do sócio tem o campo "Carteirinha física"; a busca de sócios encontra pelo número. O campo da portaria é um formulário: o leitor USB (que digita e aperta Enter) valida direto; após registrar a entrada o campo limpa e volta o foco. Regras de acesso inalteradas (ativo, parcelas vencidas).
+
+Commit 7b702b0 publicado no DEV com --migrate (backup automático, health 200). Testes: `test:card-code` PASS; `test:physical-card` (smoke com banco DEV, cria e apaga os próprios dados) PASS; build API e web PASS. Tela não conferida no navegador. Produção inalterada.
+
+Pendências: (1) o número da carteirinha está vazio para todos os sócios — falta importar do sistema antigo ou cadastrar; (2) confirmar o que o código de barras realmente contém (com ou sem ponto, dígito verificador); a busca compara só os dígitos, sem tolerância a dígitos extras; (3) `test:finance` falha desde dezembro/2026 por datas fixas do fixture (forecast.current), problema antigo e não relacionado.
