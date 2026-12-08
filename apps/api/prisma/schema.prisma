@@ -86,6 +86,7 @@ model Member {
   categoryId         String
   registrationNumber String            @unique @default(dbgenerated("next_member_registration_number()"))
   cardCode           String?           @unique
+  cardBarcode        String?           @unique
   admissionDate      DateTime
   status             MemberStatus      @default(ACTIVE)
   notes              String?

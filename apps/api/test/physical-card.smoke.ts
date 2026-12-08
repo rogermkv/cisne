@@ -41,6 +41,17 @@ const main = async () => {
     assert.match(unknown.json().message, new RegExp(`${card}.77`)); assert.equal(unknown.json().code, 'CARD_NOT_FOUND')
     assert.equal(unknown.statusCode, 404)
 
+    // código de barras (ITF) é outro número: cadastrado à parte e lido pelo leitor
+    const barcode = `0880${String(seed).slice(-8).padStart(8, '0')}`
+    const linked = await app.inject({ method: 'PUT', url: '/api/members/' + holder.id, ...request(token, { fullName: holder.person.fullName, cpf: cpf(seed), birthDate: '1990-01-02', admissionDate: '2026-01-01', categoryId: category.id, status: 'ACTIVE', cardBarcode: barcode }) })
+    assert.equal(linked.statusCode, 200, linked.body); assert.equal(linked.json().cardBarcode, barcode); assert.equal(linked.json().cardCode, `${card}01`)
+    const byBarcode = await app.inject({ method: 'POST', url: '/api/access/validate-credential', ...request(token, { credential: barcode }) })
+    assert.equal(byBarcode.statusCode, 200, byBarcode.body); assert.equal(byBarcode.json().method, 'PHYSICAL_CARD'); assert.equal(byBarcode.json().person.fullName, 'Smoke Carteirinha Física')
+    const unknownBarcode = await app.inject({ method: 'POST', url: '/api/access/validate-credential', ...request(token, { credential: '099999999999' }) })
+    assert.equal(unknownBarcode.statusCode, 404); assert.equal(unknownBarcode.json().code, 'BARCODE_NOT_FOUND')
+    const badBarcode = await app.inject({ method: 'PUT', url: '/api/members/' + holder.id, ...request(token, { fullName: holder.person.fullName, cpf: cpf(seed), birthDate: '1990-01-02', admissionDate: '2026-01-01', categoryId: category.id, status: 'ACTIVE', cardBarcode: '12' }) })
+    assert.equal(badBarcode.statusCode, 400); assert.equal(badBarcode.json().field, 'cardBarcode')
+
     // QR do app continua funcionando (campo novo e o antigo credentialToken)
     const person = await prisma.person.findUniqueOrThrow({ where: { id: holder.person.id } })
     for (const body of [{ credential: person.credentialToken }, { credentialToken: person.credentialToken }]) {

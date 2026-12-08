@@ -4,7 +4,7 @@ import { prisma } from '../../../lib/prisma.js'
 import { expirePastInvitations, getVisitorSeasonQuota } from '../visitors/quotas.js'
 import { resolveFinancialResponsibleMemberId } from '../members/domain.js'
 import { summarizeOverdueAnnualInstallments } from '../finance/status.js'
-import { formatCardCode, normalizeCardCode } from './card-code.js'
+import { formatCardCode, normalizeCardBarcode, normalizeCardCode } from './card-code.js'
 
 const point = () => prisma.accessPoint.findFirstOrThrow({ where: { active: true } })
 const memberInclude = { category: true, titular: { include: { person: true } } }
@@ -17,7 +17,8 @@ async function resolveCredential(body: any) {
   if (byToken) return { person: byToken, method: 'QR_CODE' as const }
   const cardCode = normalizeCardCode(raw)
   if (!cardCode) return null
-  const member = await prisma.member.findUnique({ where: { cardCode }, include: { ...memberInclude, person: true } })
+  // o leitor entrega o código de barras; quem digita, o número impresso
+  const member = await prisma.member.findFirst({ where: { OR: [{ cardBarcode: cardCode }, { cardCode }] }, include: { ...memberInclude, person: true } })
   if (!member) return null
   const { person, ...rest } = member
   return { person: { ...person, member: rest }, method: 'PHYSICAL_CARD' as const }
@@ -41,6 +42,7 @@ async function memberVerdict(person: any, method: string) {
 function notFound(body: any) {
   const raw = String(body?.credential ?? body?.credentialToken ?? '').trim()
   const code = normalizeCardCode(raw)
+  if (code && /^\d{10,14}$/.test(raw)) return { message: `Código de barras ${raw} não está vinculado a nenhum sócio. Cadastre-o na ficha do sócio (campo "Código de barras").`, code: 'BARCODE_NOT_FOUND', read: raw }
   if (code && /^[\d.\-\s]+$/.test(raw)) return { message: `Carteirinha ${formatCardCode(code)} não está cadastrada em nenhum sócio.`, code: 'CARD_NOT_FOUND', read: raw }
   return { message: `Código lido não corresponde a nenhuma carteirinha: ${raw.slice(0, 40)}`, code: 'CREDENTIAL_NOT_FOUND', read: raw.slice(0, 40) }
 }
@@ -73,7 +75,7 @@ export const accessRoutes: FastifyPluginAsync = async app => {
     const q = String(request.query?.q || '').trim(); if (q.length < 2) return []
     const digits = q.replace(/\D/g, '')
     const or: any[] = [{ person: { fullName: { contains: q, mode: 'insensitive' } } }]
-    if (digits.length >= 3) or.push({ person: { cpf: { contains: digits } } }, { person: { phone: { contains: digits } } }, { registrationNumber: { contains: digits } }, { cardCode: { contains: digits } })
+    if (digits.length >= 3) or.push({ person: { cpf: { contains: digits } } }, { person: { phone: { contains: digits } } }, { registrationNumber: { contains: digits } }, { cardCode: { contains: digits } }, { cardBarcode: { contains: digits } })
     const rows = await prisma.member.findMany({ where: { OR: or, status: { not: 'TERMINATED' } }, include: { person: true, category: true, titular: { include: { person: true } } }, orderBy: { person: { fullName: 'asc' } }, take: 30 })
     return rows.map((m: any) => ({ memberId: m.id, fullName: m.person.fullName, cpf: maskCpf(m.person.cpf), phone: maskPhone(m.person.phone), type: isDependent(m) ? 'Dependente' : 'Sócio', category: m.category.name, holderName: isDependent(m) ? m.titular?.person.fullName : undefined, status: m.status, registrationNumber: m.registrationNumber, cardCode: formatCardCode(m.cardCode) || null, hasPhoto: Boolean(m.person.photoAssetId || m.person.photoPath) }))
   })
