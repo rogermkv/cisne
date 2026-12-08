@@ -37,6 +37,14 @@ async function memberVerdict(person: any, method: string) {
   return { person: { id: person.id, fullName: person.fullName, photoPath: person.photoPath, cpf: maskCpf(person.cpf) }, subject: { type: dependent ? 'Dependente' : 'Sócio', status: member.status, category: member.category.name, holderName: dependent ? member.titular?.person.fullName : undefined, memberId: member.id, registrationNumber: member.registrationNumber, cardCode: formatCardCode(member.cardCode) || null }, method, allowed, accessBlock: overdueInstallments.length ? { reason: 'OVERDUE_INSTALLMENTS', count: overdueInstallments.length, installments: overdueInstallments } : null }
 }
 
+// Mostra o que foi lido: sem isso não dá para saber se o leitor errou ou se a carteirinha não está cadastrada.
+function notFound(body: any) {
+  const raw = String(body?.credential ?? body?.credentialToken ?? '').trim()
+  const code = normalizeCardCode(raw)
+  if (code && /^[\d.\-\s]+$/.test(raw)) return { message: `Carteirinha ${formatCardCode(code)} não está cadastrada em nenhum sócio.`, code: 'CARD_NOT_FOUND', read: raw }
+  return { message: `Código lido não corresponde a nenhuma carteirinha: ${raw.slice(0, 40)}`, code: 'CREDENTIAL_NOT_FOUND', read: raw.slice(0, 40) }
+}
+
 async function overdueInstallmentsFor(memberId: string) {
   const responsibleMemberId = await resolveFinancialResponsibleMemberId(memberId)
   if (!responsibleMemberId) return []
@@ -50,7 +58,7 @@ async function overdueInstallmentsFor(memberId: string) {
 export const accessRoutes: FastifyPluginAsync = async app => {
   app.post('/access/validate-credential', { preHandler: app.requirePermission('access.view') }, async (request: any, reply) => {
     const resolved = await resolveCredential(request.body)
-    if (!resolved) return reply.code(404).send({ message: 'Carteirinha ou credencial não encontrada.' })
+    if (!resolved) return reply.code(404).send(notFound(request.body))
     if (!resolved.person.member) return reply.code(403).send({ message: 'Pessoa não autorizada.' })
     return memberVerdict(resolved.person, resolved.method)
   })
@@ -93,7 +101,7 @@ export const accessRoutes: FastifyPluginAsync = async app => {
   app.post('/access/check-in', { preHandler: app.requirePermission('access.manage') }, async (request: any, reply) => {
     await expirePastInvitations()
     const body = request.body || {}; const accessPoint = await point(); let person: any; let invitation: any; let method: 'QR_CODE' | 'PHYSICAL_CARD' | 'CPF_SEARCH' | 'MANUAL' = 'CPF_SEARCH'
-    if (body.credential || body.credentialToken) { const resolved = await resolveCredential(body); if (!resolved) return reply.code(404).send({ message: 'Carteirinha ou credencial não encontrada.' }); person = resolved.person; method = resolved.method; if (!person.member) return reply.code(403).send({ message: 'Pessoa não autorizada.' }); if (person.member?.status !== 'ACTIVE') return reply.code(403).send({ message: 'Pessoa não autorizada.' }); const overdueInstallments = await overdueInstallmentsFor(person.member.id); if (overdueInstallments.length) return reply.code(403).send({ message: `Entrada bloqueada: ${overdueInstallments.length} parcela(s) de anuidade em atraso.`, code: 'OVERDUE_INSTALLMENTS', overdueInstallments }) }
+    if (body.credential || body.credentialToken) { const resolved = await resolveCredential(body); if (!resolved) return reply.code(404).send(notFound(body)); person = resolved.person; method = resolved.method; if (!person.member) return reply.code(403).send({ message: 'Pessoa não autorizada.' }); if (person.member?.status !== 'ACTIVE') return reply.code(403).send({ message: 'Pessoa não autorizada.' }); const overdueInstallments = await overdueInstallmentsFor(person.member.id); if (overdueInstallments.length) return reply.code(403).send({ message: `Entrada bloqueada: ${overdueInstallments.length} parcela(s) de anuidade em atraso.`, code: 'OVERDUE_INSTALLMENTS', overdueInstallments }) }
     else if (body.memberId) { const member = await prisma.member.findUnique({ where: { id: String(body.memberId) }, include: { person: true } }); if (!member) return reply.code(404).send({ message: 'Sócio não encontrado.' }); if (member.status !== 'ACTIVE') return reply.code(403).send({ message: 'Pessoa não autorizada.' }); const overdueInstallments = await overdueInstallmentsFor(member.id); if (overdueInstallments.length) return reply.code(403).send({ message: `Entrada bloqueada: ${overdueInstallments.length} parcela(s) de anuidade em atraso.`, code: 'OVERDUE_INSTALLMENTS', overdueInstallments }); const { person: memberPerson, ...memberRest } = member; person = { ...memberPerson, member: memberRest }; method = 'MANUAL' }
     else { const cpf = String(body.cpf || '').replace(/\D/g, ''); const visitor = await prisma.visitor.findFirst({ where: { person: { cpf } }, include: { person: true } }); if (!visitor) return reply.code(404).send({ message: 'Visitante não cadastrado.' }); if (visitor.blocked) return reply.code(403).send({ message: 'Visitante bloqueado.' }); if (!visitor.active) return reply.code(403).send({ message: 'Visitante inativo.' }); person = visitor.person; invitation = await prisma.visitorInvitation.findFirst({ where: { visitorId: visitor.id, status: 'SCHEDULED' }, orderBy: { createdAt: 'asc' } }); if (!invitation) return reply.code(403).send({ message: 'Este visitante não possui convite válido.' }) }
     const recent = await prisma.accessEvent.findFirst({ where: { personId: person.id, type: 'ENTRY', occurredAt: { gte: new Date(Date.now() - 10000) } } }); if (recent) return reply.code(409).send({ message: 'Entrada já registrada recentemente.', event: recent }); const now = new Date()

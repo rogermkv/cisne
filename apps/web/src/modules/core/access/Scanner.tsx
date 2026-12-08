@@ -17,11 +17,14 @@ export function Scanner({ onResult, onClose }: { onResult: (text: string) => voi
     const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: 120 })
     let controls: IScannerControls | undefined
     let done = false
+    let last = ''
     reader.decodeFromConstraints({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }, video.current!, (result, _error, current) => {
       controls = current
       if (!result || done) return
       const text = result.getText().trim()
       if (text.length < 3) return
+      // código de barras só vale quando a mesma leitura se repete (evita leitura parcial/errada); o QR já tem verificação própria
+      if (result.getBarcodeFormat() !== BarcodeFormat.QR_CODE && text !== last) { last = text; return }
       done = true
       navigator.vibrate?.(80)
       current.stop()

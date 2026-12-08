@@ -38,6 +38,7 @@ const main = async () => {
       assert.equal(body.person.fullName, 'Smoke Carteirinha Física'); assert.equal(body.method, 'PHYSICAL_CARD'); assert.equal(body.subject.cardCode, `${card}.01`); assert.equal(body.allowed, true)
     }
     const unknown = await app.inject({ method: 'POST', url: '/api/access/validate-credential', ...request(token, { credential: `${card}.77` }) })
+    assert.match(unknown.json().message, new RegExp(`${card}.77`)); assert.equal(unknown.json().code, 'CARD_NOT_FOUND')
     assert.equal(unknown.statusCode, 404)
 
     // QR do app continua funcionando (campo novo e o antigo credentialToken)
