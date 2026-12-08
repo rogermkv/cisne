@@ -1,3 +1,11 @@
+## Produção: carteirinha física, papel Portaria — 07/12/2026 21:44
+
+Publicado na produção com `publicar cisne --migrate`, commit 87a2660ede2d (release 20261207-214353-87a2660ede2d), health 200 e https://cisne.sistemasmkv.com.br 200. Backup antes das migrations: `/opt/deploy/backups/cisne/20261207-214353-87a2660ede2d.dump`. Migrations aplicadas: `20261207120000_member_physical_card_code` e `20261207130000_portaria_role`. `publicar --check`: CISNE com o mesmo código no DEV e na produção.
+
+Antes do deploy: o cache `/opt/deploy/repos/cisne.git` no .99 tinha 29 objetos com dono root (sobra de set–out/2026); `chown -R herpich:herpich` com autorização do usuário; `git fsck` OK.
+
+Pendente: `cardCode` vazio para todos (importar do sistema antigo); conferir o conteúdo real do código de barras; testar a câmera num aparelho.
+
 ## Papel Portaria no lugar de Funcionário — DEV, 07/12/2026
 
 O papel Funcionário (sem tela nem uso) foi substituído por **Portaria**: a migration `20261207130000_portaria_role` renomeia FUNCIONARIO → PORTARIA no lugar (quem tinha o papel passa a ter Portaria), deixa só `access.view` e `access.manage` e troca o rótulo na função de auditoria. A Portaria também pode ver a foto do sócio (para conferir quem passou a carteirinha), nunca com o papel Sócio ativo.

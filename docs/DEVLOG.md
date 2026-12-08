@@ -586,3 +586,11 @@ O papel Funcionário (sem tela nem uso) foi substituído por **Portaria**: a mig
 Tela própria (`GatePage`), aberta direto ao entrar como Portaria: campo grande para o leitor USB (Enter valida; Enter com o campo vazio registra a entrada mostrada), botão de câmera (@zxing 0.1.5/0.21.3, mesmo leitor do PATRIMÔNIO; lê o código de barras e o QR do app), foto, LIBERADO/NÃO LIBERADO com o motivo, aba de visitante por CPF e lista das entradas de hoje. Quem tem Sócio + Portaria escolhe o papel no login (seleção que já existia).
 
 Commit 3159a91 publicado no DEV com --migrate, health 200. Testes: `test:portaria` PASS (papéis, permissões, validação, foto, entrada, negação de sócios/financeiro/reservas/administração/visitantes, bloqueio com papel Sócio ativo); `test:physical-card` PASS; build PASS. Tela não conferida no navegador. A câmera exige HTTPS: no DEV (http :8084) só o leitor USB/digitação funcionam; na produção (https) funciona. Produção inalterada; antes de publicar, conferir se alguém tem o papel Funcionário na produção.
+
+## Produção: carteirinha física, papel Portaria — 07/12/2026 21:44
+
+Publicado na produção com `publicar cisne --migrate`, commit 87a2660ede2d (release 20261207-214353-87a2660ede2d), health 200 e https://cisne.sistemasmkv.com.br 200. Backup antes das migrations: `/opt/deploy/backups/cisne/20261207-214353-87a2660ede2d.dump`. Migrations aplicadas: `20261207120000_member_physical_card_code` e `20261207130000_portaria_role`. `publicar --check`: CISNE com o mesmo código no DEV e na produção.
+
+Antes do deploy: o cache `/opt/deploy/repos/cisne.git` no .99 tinha 29 objetos com dono root (sobra de set–out/2026); `chown -R herpich:herpich` com autorização do usuário; `git fsck` OK.
+
+Pendente: `cardCode` vazio para todos (importar do sistema antigo); conferir o conteúdo real do código de barras; testar a câmera num aparelho.
