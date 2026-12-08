@@ -594,3 +594,13 @@ Publicado na produção com `publicar cisne --migrate`, commit 87a2660ede2d (rel
 Antes do deploy: o cache `/opt/deploy/repos/cisne.git` no .99 tinha 29 objetos com dono root (sobra de set–out/2026); `chown -R herpich:herpich` com autorização do usuário; `git fsck` OK.
 
 Pendente: `cardCode` vazio para todos (importar do sistema antigo); conferir o conteúdo real do código de barras; testar a câmera num aparelho.
+
+## Portaria em abas: busca de sócio, entradas e reservas — DEV, 07/12/2026
+
+A tela da Portaria virou um app de 4 abas com menu fixo embaixo: **Início** (resumo do dia, eventos de hoje, leitor de carteirinha e visitante por CPF), **Buscar** (sócio sem carteirinha: nome, CPF, telefone, matrícula ou carteirinha; CPF/telefone mascarados), **Entradas** (dia escolhido: total, sócios, visitantes, sem carteirinha, gráfico por hora, lista com filtro) e **Reservas** (reservas do dia por espaço e titular, sem valores). Botão Voltar no topo e Esc; o resultado da leitura tem Registrar entrada ou Voltar. Uma nova carteirinha no leitor com um resultado aberto abre o novo resultado (nunca registra o anterior).
+
+API (todas com `access.view`/`access.manage`): `GET /access/members/search`, `POST /access/validate-member`, `check-in` com `memberId` (método MANUAL), `GET /access/reservations`, `GET /access/today`; `/access/stats` ganhou sócios × visitantes, `byHour` e `byMethod`. Correção: `/access/events` e `/access/stats` filtravam o dia em UTC (entradas depois das 21h saíam do dia); agora usam horário local. Para a Portaria, `/access/events` devolve CPF mascarado e sem telefone/e-mail.
+
+Commit b0efe54 no DEV, health 200, sem migration. Testes `test:portaria-screens`, `test:portaria` e `test:physical-card` PASS; build PASS. Telas não conferidas no navegador. Produção inalterada.
+
+Não feito (sugestões): registrar tentativas negadas (precisa migration); lista de convidados por reserva (decisão do clube).
