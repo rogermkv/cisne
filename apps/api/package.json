@@ -14,6 +14,7 @@
     "backfill:member-users": "dotenv -e ../../.env -- tsx src/scripts/backfill-member-users.ts",
     "test:physical-card": "dotenv -e ../../.env -- tsx test/physical-card.smoke.ts",
     "test:portaria": "dotenv -e ../../.env -- tsx test/portaria-role.smoke.ts",
+    "test:portaria-screens": "dotenv -e ../../.env -- tsx test/portaria-screens.smoke.ts",
     "test:club-modules": "dotenv -e ../../.env -- tsx test/club-modules.smoke.ts",
     "test:reservations": "tsx test/reservation-status.rules.ts",
     "test:visitor-invitations": "tsx test/visitor-invitations.rules.ts",
