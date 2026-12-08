@@ -85,7 +85,11 @@ export const accessRoutes: FastifyPluginAsync = async app => {
     const q = String(request.query?.q || '').trim()
     const name = { contains: q, mode: 'insensitive' as const }
     const rows = await prisma.reservation.findMany({ where: { reservationDate: new Date(`${date}T00:00:00.000Z`), status: { in: ['REQUESTED', 'APPROVED', 'COMPLETED'] }, ...(q ? { OR: [{ member: { person: { fullName: name } } }, { member: { titular: { person: { fullName: name } } } }, { space: { name } }] } : {}) }, include: { space: true, member: { include: { person: true, titular: { include: { person: true } } } } }, orderBy: [{ startTime: 'asc' }, { createdAt: 'asc' }] })
-    return { date, reservations: rows.map((r: any) => ({ id: r.id, space: r.space.name, spaceDescription: r.space.description, startTime: r.startTime, endTime: r.endTime, status: r.status, reservedBy: r.member.person.fullName, holderName: r.member.titular?.person.fullName || r.member.person.fullName })) }
+    const reservations = rows.map((r: any) => ({ id: r.id, spaceId: r.spaceId, space: r.space.name, spaceDescription: r.space.description, startTime: r.startTime, endTime: r.endTime, status: r.status, reservedBy: r.member.person.fullName, holderName: r.member.titular?.person.fullName || r.member.person.fullName }))
+    // Todos os espaços ativos do dia, livres ou reservados (sem busca); com busca, só os que têm reserva encontrada ou nome parecido.
+    const spaces = await prisma.reservableSpace.findMany({ where: { OR: [{ active: true }, { id: { in: reservations.map(r => r.spaceId) } }] }, select: { id: true, name: true, description: true }, orderBy: { name: 'asc' } })
+    const spaceList = spaces.map(s => ({ ...s, reservations: reservations.filter(r => r.spaceId === s.id) })).filter(s => !q || s.reservations.length || s.name.toLowerCase().includes(q.toLowerCase()))
+    return { date, reservations, spaces: spaceList }
   })
   app.get('/access/today', { preHandler: app.requirePermission('access.view') }, async () => {
     const start = new Date(new Date().setHours(0, 0, 0, 0)); const end = new Date(new Date().setHours(23, 59, 59, 999))

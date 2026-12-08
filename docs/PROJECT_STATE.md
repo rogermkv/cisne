@@ -8,6 +8,12 @@ Commit b0efe54 no DEV, health 200, sem migration. Testes `test:portaria-screens`
 
 Não feito (sugestões): registrar tentativas negadas (precisa migration); lista de convidados por reserva (decisão do clube).
 
+## 2026-12-07 — Regulamento no app, WhatsApp da secretaria, espaços na Portaria
+
+- Área do Sócio > Mais: **Regulamento do clube** (Regulamento Geral 2026-27 convertido do PDF em `apps/web/src/modules/core/regulation/regulamento.json`, capítulos em sanfona, busca sem acento, tabelas de horário) e **Falar com a secretaria** (abre `wa.me/5555984247348`, número impresso no regulamento). O JSON é carregado sob demanda.
+- Portaria > Reservas: lista **todos os espaços ativos** do dia escolhido, marcando Livre / Reservado / Aguardando aprovação, com titular e horário; a busca virou filtro opcional. `GET /access/reservations` agora devolve também `spaces`.
+- Ficha de adesão do Programa Pet (formulário) não foi para o app: o texto avisa que está na secretaria.
+
 ## Produção: carteirinha física, papel Portaria — 07/12/2026 21:44
 
 Publicado na produção com `publicar cisne --migrate`, commit 87a2660ede2d (release 20261207-214353-87a2660ede2d), health 200 e https://cisne.sistemasmkv.com.br 200. Backup antes das migrations: `/opt/deploy/backups/cisne/20261207-214353-87a2660ede2d.dump`. Migrations aplicadas: `20261207120000_member_physical_card_code` e `20261207130000_portaria_role`. `publicar --check`: CISNE com o mesmo código no DEV e na produção.

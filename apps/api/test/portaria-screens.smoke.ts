@@ -62,6 +62,13 @@ const main = async () => {
     assert.equal(res.reservations.length, 1); assert.equal(res.reservations[0].space, space.name); assert.equal(res.reservations[0].startTime, '19:00'); assert.equal(res.reservations[0].totalAmount, undefined)
     const other = (await app.inject({ method: 'GET', url: `/api/access/reservations?date=2000-01-01&q=${encodeURIComponent(surname)}`, ...request(gate) })).json<any>()
     assert.equal(other.reservations.length, 0)
+    // sem busca: todos os espaços ativos do dia, o reservado com o titular, os outros livres; outro dia, o mesmo espaço livre
+    const all = (await app.inject({ method: 'GET', url: `/api/access/reservations?date=${today}`, ...request(gate) })).json<any>()
+    const listed = all.spaces.find((s: any) => s.id === space.id)
+    assert.ok(listed, 'espaço reservado aparece na lista'); assert.equal(listed.reservations.length, 1); assert.equal(listed.reservations[0].startTime, '19:00')
+    assert.ok(all.spaces.length >= 1)
+    const otherDay = (await app.inject({ method: 'GET', url: '/api/access/reservations?date=2000-01-01', ...request(gate) })).json<any>()
+    assert.equal(otherDay.date, '2000-01-01'); assert.equal(otherDay.spaces.find((s: any) => s.id === space.id)?.reservations.length ?? 0, 0)
 
     // eventos de hoje
     const start = new Date(); start.setHours(20, 0, 0, 0)

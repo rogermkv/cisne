@@ -54,5 +54,9 @@
 .gate__reservations{gap:10px}.gate__reservations li{position:relative;background:#fff;border:1px solid #d9e5f0;border-left:5px solid #2da56b;border-radius:14px;padding:14px 16px;display:grid;gap:3px}
 .gate__reservations li.pending{border-left-color:#e0b400}.gate__reservations p{margin:0;color:#4a5866}.gate__reservations small{color:#6b7785}
 .gate__space{display:flex;align-items:center;gap:8px;color:#0a3d62;font-size:1.15rem}.gate__time{font-weight:700;color:#006ccb!important}
-.gate__reservations .gate__badge{position:absolute;top:12px;right:12px}
+.gate__reservations .gate__badge{margin-left:auto;align-self:center}
+.gate__reservations li.free{border-left-color:#b8c6d3;background:#fafcfd}.gate__reservations li.free .gate__badge{background:#e3f5ec;color:#16653f}.gate__reservations li.free .gate__space{color:#4a5866}
+.gate__reservations li.busy{border-left-color:#c0392b}.gate__reservations li.busy .gate__badge{background:#fde3df;color:#9b2216}
+.gate__booking{padding:6px 0 2px;border-top:1px dashed #e1e8ef;margin-top:4px}.gate__booking:first-of-type{border-top:0}
+.gate__spaces-summary{margin:4px 2px 10px;color:#4a5866;font-weight:600}
 @media(max-width:560px){.gate__stats--four{grid-template-columns:repeat(2,1fr)}.gate__user .gate__logout span{display:none}.gate__brand span{display:none}.gate__actions button{flex:1;justify-content:center}}

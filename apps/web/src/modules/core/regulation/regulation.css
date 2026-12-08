@@ -1,0 +1,35 @@
+.reg-page { max-width: 720px; margin: 0 auto; }
+.reg-page h1 { margin: 4px 0 14px; color: #123f75; }
+.reg-muted { color: #5b6675; font-size: .88rem; }
+.reg-intro { display: flex; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #eaf4fb; color: #12324a; }
+.reg-intro svg { flex: none; color: #006ccb; margin-top: 2px; }
+.reg-intro p { margin: 6px 0 0; font-size: .86rem; line-height: 1.45; color: #3c5166; }
+.reg-search { display: flex; align-items: center; gap: 8px; margin: 14px 0; padding: 0 12px; min-height: 46px; border: 1px solid #bdcddd; border-radius: 12px; background: #fff; color: #5b6675; }
+.reg-search input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; background: transparent; color: #12324a; }
+.reg-search button { border: 0; background: none; color: #5b6675; cursor: pointer; display: grid; place-items: center; }
+.reg-chapters { display: grid; gap: 8px; }
+.reg-chapter { border: 1px solid #dbe8f2; border-radius: 14px; background: #fff; overflow: hidden; }
+.reg-chapter__head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border: 0; background: #fff; text-align: left; cursor: pointer; color: #12324a; font: inherit; }
+.reg-chapter__head span { display: grid; gap: 2px; }
+.reg-chapter__head small, .reg-result__title small { display: block; color: #006ccb; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.reg-chapter__head strong { font-size: 1rem; color: #123f75; }
+.reg-chapter__head svg { flex: none; color: #5b6675; transition: transform .15s; }
+.reg-chapter.open .reg-chapter__head svg { transform: rotate(180deg); }
+.reg-chapter.open .reg-chapter__head { border-bottom: 1px solid #e5edf3; }
+.reg-chapter__body { padding: 6px 16px 16px; }
+.reg-block { margin: 10px 0; line-height: 1.5; color: #24384c; font-size: .93rem; }
+.reg-block strong { color: #123f75; }
+.reg-block--item, .reg-block--letter, .reg-block--sub { margin: 6px 0 6px 14px; }
+.reg-block--par { padding-left: 10px; border-left: 3px solid #f2d21b; color: #3c5166; }
+.reg-block--sign { margin-top: 18px; margin-bottom: 0; font-weight: 700; }
+.reg-heading { margin: 18px 0 6px; font-size: .95rem; color: #0a3d62; }
+.reg-table { overflow-x: auto; margin: 10px 0; }
+.reg-table table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.reg-table th, .reg-table td { padding: 8px 10px; border: 1px solid #dbe8f2; text-align: left; }
+.reg-table th { background: #eaf4fb; color: #0a3d62; }
+.reg-note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #fff8d6; color: #5a4a00; font-size: .88rem; }
+.reg-results { display: grid; gap: 10px; }
+.reg-result { padding: 12px 16px; border: 1px solid #dbe8f2; border-radius: 14px; background: #fff; }
+.reg-result__title { display: block; padding: 0; border: 0; background: none; text-align: left; font: inherit; font-weight: 700; color: #123f75; cursor: pointer; }
+.reg-result mark, .reg-block mark { background: #f2d21b66; color: inherit; border-radius: 3px; }
+.reg-contact { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 8px; padding: 12px 16px; border-radius: 12px; background: #1f9d55; color: #fff; font-weight: 700; text-decoration: none; }

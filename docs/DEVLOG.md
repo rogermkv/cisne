@@ -616,3 +616,8 @@ Medido nas fotos das carteirinhas reais: o código é **Intercalado 2 de 5 (ITF)
 ## Código de barras separado do número impresso — 07/12/2026
 
 Novo campo `members.cardBarcode` (migration `20261207140000_member_card_barcode`, só dígitos, único), editável na ficha do sócio como "Código de barras da carteirinha". A portaria reconhece o código de barras (leitor/câmera) ou o número impresso (digitado). Código de barras de 10–14 dígitos não vinculado mostra mensagem própria (BARCODE_NOT_FOUND). Testes `test:physical-card`, `test:portaria`, `test:portaria-screens` PASS no DEV (3b26ded). A importação do sistema antigo deve trazer o número impresso e o código de barras de cada pessoa.
+
+### 2026-12-07 — Regulamento, WhatsApp e espaços na Portaria
+- PDF do Regulamento Geral 2026-27 (24 p., texto) extraído com pdfjs e convertido em JSON (19 capítulos; 4 tabelas refeitas à mão, conferidas no PDF). Página `RegulationPage` no menu Mais do sócio, com busca.
+- Link "Falar com a secretaria" → wa.me/5555984247348 (o usuário digitou 8424-7348; o regulamento traz 98424-7348, com o 9).
+- `/access/reservations` devolve `spaces` (todos os ativos + os que têm reserva no dia); aba Reservas da Portaria mostra livre/reservado. Teste portaria-screens cobre lista e outro dia.

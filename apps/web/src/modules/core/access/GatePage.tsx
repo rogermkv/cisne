@@ -177,12 +177,21 @@ function EntriesTab({ refresh }: { refresh: number }) {
 }
 
 function ReservationsTab() {
-  const [date, setDate] = useState(today()); const [q, setQ] = useState(''); const [rows, setRows] = useState<any[]>([]); const [loading, setLoading] = useState(true)
-  useEffect(() => { let alive = true; setLoading(true); const timer = window.setTimeout(() => { get<any>(`/api/access/reservations?date=${date}&q=${encodeURIComponent(q.trim())}`).then(r => alive && setRows(r.reservations)).catch(() => undefined).finally(() => alive && setLoading(false)) }, 250); return () => { alive = false; window.clearTimeout(timer) } }, [date, q])
+  const [date, setDate] = useState(today()); const [q, setQ] = useState(''); const [spaces, setSpaces] = useState<any[]>([]); const [loading, setLoading] = useState(true); const [failed, setFailed] = useState(false)
+  useEffect(() => { let alive = true; setLoading(true); setFailed(false); const timer = window.setTimeout(() => { get<any>(`/api/access/reservations?date=${date}&q=${encodeURIComponent(q.trim())}`).then(r => alive && setSpaces(r.spaces || [])).catch(() => alive && setFailed(true)).finally(() => alive && setLoading(false)) }, 250); return () => { alive = false; window.clearTimeout(timer) } }, [date, q])
+  const reserved = spaces.filter(s => s.reservations.length).length
+  const time = (r: any) => r.startTime || r.endTime ? `${r.startTime || '—'} às ${r.endTime || '—'}` : 'Dia inteiro'
   return <>
     <DayPicker date={date} onChange={setDate} />
-    <div className="gate__reader"><label htmlFor="gate-res">Nome do titular ou do espaço</label><div className="gate__reader-row"><input id="gate-res" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} placeholder="Ex.: festa do João" /></div></div>
-    {loading ? <p className="gate__empty">Carregando…</p> : rows.length ? <ul className="gate__reservations">{rows.map(r => <li key={r.id} className={r.status === 'REQUESTED' ? 'pending' : ''}><div className="gate__space"><MapPin size={20} /><strong>{r.space}</strong></div><p className="gate__time">{r.startTime || r.endTime ? `${r.startTime || '—'} às ${r.endTime || '—'}` : 'Dia inteiro'}</p><p>Titular: <strong>{r.holderName}</strong>{r.reservedBy !== r.holderName ? ` · reservado por ${r.reservedBy}` : ''}</p>{r.spaceDescription && <small>{r.spaceDescription}</small>}<span className="gate__badge">{reservationLabel[r.status] || r.status}</span></li>)}</ul> : <p className="gate__empty">Nenhuma reserva {q.trim() ? 'encontrada' : 'neste dia'}.</p>}
+    <div className="gate__reader"><label htmlFor="gate-res">Filtrar por titular ou espaço (opcional)</label><div className="gate__reader-row"><input id="gate-res" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} placeholder="Ex.: João, quiosque 3" /></div></div>
+    {loading ? <p className="gate__empty">Carregando…</p> : failed ? <p className="gate__empty">Não foi possível carregar os espaços.</p> : spaces.length ? <>
+      <p className="gate__spaces-summary">{q.trim() ? `${spaces.length} espaço(s) encontrado(s)` : `${reserved} de ${spaces.length} espaços reservados neste dia`}</p>
+      <ul className="gate__reservations">{spaces.map(s => { const pending = s.reservations.length && s.reservations.every((r: any) => r.status === 'REQUESTED'); return <li key={s.id} className={s.reservations.length ? (pending ? 'pending' : 'busy') : 'free'}>
+        <div className="gate__space"><MapPin size={20} /><strong>{s.name}</strong><span className="gate__badge">{s.reservations.length ? (pending ? 'Aguardando aprovação' : 'Reservado') : 'Livre'}</span></div>
+        {s.reservations.map((r: any) => <div key={r.id} className="gate__booking"><p>Titular: <strong>{r.holderName}</strong>{r.reservedBy !== r.holderName ? ` · reservado por ${r.reservedBy}` : ''}</p><p className="gate__time">{time(r)}{s.reservations.length > 1 || r.status === 'REQUESTED' ? ` · ${reservationLabel[r.status] || r.status}` : ''}</p></div>)}
+        {s.description && <small>{s.description}</small>}
+      </li> })}</ul>
+    </> : <p className="gate__empty">{q.trim() ? 'Nenhum espaço ou reserva encontrado.' : 'Nenhum espaço cadastrado.'}</p>}
   </>
 }
 
