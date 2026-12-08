@@ -12,7 +12,10 @@ export function Scanner({ onResult, onClose }: { onResult: (text: string) => voi
       return
     }
     const hints = new Map()
-    hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.QR_CODE, BarcodeFormat.CODE_39, BarcodeFormat.CODE_128, BarcodeFormat.ITF, BarcodeFormat.EAN_13, BarcodeFormat.CODABAR])
+    // Carteirinha física do clube: Intercalado 2 de 5 (ITF) com 12 dígitos (medido nas carteirinhas reais em 07/12/2026).
+    // Só ITF e QR: outros formatos e comprimentos curtos geravam leituras falsas.
+    hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.QR_CODE, BarcodeFormat.ITF])
+    hints.set(DecodeHintType.ALLOWED_LENGTHS, Int32Array.from([10, 12, 14]))
     hints.set(DecodeHintType.TRY_HARDER, true)
     const reader = new BrowserMultiFormatReader(hints, { delayBetweenScanAttempts: 120 })
     let controls: IScannerControls | undefined

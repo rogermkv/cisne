@@ -608,3 +608,7 @@ Não feito (sugestões): registrar tentativas negadas (precisa migration); lista
 ## Produção: Portaria em abas — 07/12/2026 22:08
 
 Publicado com `publicar cisne` (sem migration), commit 7ebbb5cf00ec, release 20261207-220818-7ebbb5cf00ec, health 200, https://cisne.sistemasmkv.com.br 200, backup `/opt/deploy/backups/cisne/20261207-220818-7ebbb5cf00ec.dump`. DEV e produção com o mesmo código. Observação: o acesso pela LAN (http://192.168.0.99:8084) é http, então a câmera só funciona pelo endereço público https.
+
+## Código de barras da carteirinha física — 07/12/2026
+
+Medido nas fotos das carteirinhas reais: o código é **Intercalado 2 de 5 (ITF), 12 dígitos** (início nn/nn, 6 pares, fim wn; conferido barra a barra). A carteirinha impressa `006206.02` codifica `088000950740`: o código de barras **não contém o número impresso**, é outro identificador do sistema antigo. A leitura pela câmera estava correta. Calibração: a câmera agora só aceita QR e ITF com 10/12/14 dígitos (os outros formatos e comprimentos curtos geravam leituras falsas) e continua exigindo duas leituras iguais. Pendente: descobrir no banco do sistema antigo onde fica esse código e importá-lo junto com o número impresso.
