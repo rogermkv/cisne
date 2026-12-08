@@ -612,3 +612,7 @@ Publicado com `publicar cisne` (sem migration), commit 7ebbb5cf00ec, release 202
 ## Código de barras da carteirinha física — 07/12/2026
 
 Medido nas fotos das carteirinhas reais: o código é **Intercalado 2 de 5 (ITF), 12 dígitos** (início nn/nn, 6 pares, fim wn; conferido barra a barra). A carteirinha impressa `006206.02` codifica `088000950740`: o código de barras **não contém o número impresso**, é outro identificador do sistema antigo. A leitura pela câmera estava correta. Calibração: a câmera agora só aceita QR e ITF com 10/12/14 dígitos (os outros formatos e comprimentos curtos geravam leituras falsas) e continua exigindo duas leituras iguais. Pendente: descobrir no banco do sistema antigo onde fica esse código e importá-lo junto com o número impresso.
+
+## Código de barras separado do número impresso — 07/12/2026
+
+Novo campo `members.cardBarcode` (migration `20261207140000_member_card_barcode`, só dígitos, único), editável na ficha do sócio como "Código de barras da carteirinha". A portaria reconhece o código de barras (leitor/câmera) ou o número impresso (digitado). Código de barras de 10–14 dígitos não vinculado mostra mensagem própria (BARCODE_NOT_FOUND). Testes `test:physical-card`, `test:portaria`, `test:portaria-screens` PASS no DEV (3b26ded). A importação do sistema antigo deve trazer o número impresso e o código de barras de cada pessoa.
