@@ -604,3 +604,7 @@ API (todas com `access.view`/`access.manage`): `GET /access/members/search`, `PO
 Commit b0efe54 no DEV, health 200, sem migration. Testes `test:portaria-screens`, `test:portaria` e `test:physical-card` PASS; build PASS. Telas não conferidas no navegador. Produção inalterada.
 
 Não feito (sugestões): registrar tentativas negadas (precisa migration); lista de convidados por reserva (decisão do clube).
+
+## Produção: Portaria em abas — 07/12/2026 22:08
+
+Publicado com `publicar cisne` (sem migration), commit 7ebbb5cf00ec, release 20261207-220818-7ebbb5cf00ec, health 200, https://cisne.sistemasmkv.com.br 200, backup `/opt/deploy/backups/cisne/20261207-220818-7ebbb5cf00ec.dump`. DEV e produção com o mesmo código. Observação: o acesso pela LAN (http://192.168.0.99:8084) é http, então a câmera só funciona pelo endereço público https.
